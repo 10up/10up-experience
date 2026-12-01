@@ -322,7 +322,7 @@
 	display: block;
 	font-size: 100px;
 	font-variant-numeric: tabular-nums;
-	margin-bottom: 8px;
+	line-height: 1;
 	width: fit-content;
 }
 

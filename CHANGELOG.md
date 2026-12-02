@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased]
 
+### Security
+
+- SSO: name the site when a login is verified, so the proxy can refuse a login code that was issued for a different site.
+
 ## [1.18.0] - 2026-06-10
 
 ### Added

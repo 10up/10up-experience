@@ -225,6 +225,8 @@ class SSO {
 					'email'       => rawurlencode( $email ),
 					'sso_version' => TENUP_EXPERIENCE_VERSION,
 					'nonce'       => rawurlencode( filter_input( INPUT_GET, 'nonce' ) ),
+					// The URL this login was started from. The proxy refuses a nonce it sent anywhere else.
+					'site'        => rawurlencode( wp_login_url() ),
 				),
 				TENUPSSO_PROXY_URL
 			);

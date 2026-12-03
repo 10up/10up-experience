@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file, per [the Ke
 ### Security
 
 - SSO: name the site when a login is verified, so the proxy can refuse a login code that was issued for a different site.
+- SSO: only log someone in when the proxy says so in its answer. A 200 with any other body, and a redirect, no longer count. This needs a proxy that answers verify requests with JSON; with an older proxy, SSO logins are refused.
 
 ## [1.18.0] - 2026-06-10
 

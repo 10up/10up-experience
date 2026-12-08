@@ -25,7 +25,7 @@ define( 'TENUP_EXPERIENCE_FILE', __FILE__ );
 define( 'TENUP_EXPERIENCE_URL', plugin_dir_url( __FILE__ ) );
 
 if ( ! defined( 'TENUPSSO_PROXY_URL' ) ) {
-	define( 'TENUPSSO_PROXY_URL', 'https://ssoproxy.10uplabs.com/wp-login.php' );
+	define( 'TENUPSSO_PROXY_URL', 'https://sso.fueled.dev/auth' );
 }
 
 require_once __DIR__ . '/vendor/yahnis-elsts/plugin-update-checker/plugin-update-checker.php';
@@ -41,7 +41,13 @@ spl_autoload_register(
 
 			unset( $path_parts[0] );
 
-			if ( 'TenUpExperience' === $package ) {
+			if ( 'TenUpExperience' === $package && isset( $path_parts[1], $path_parts[2], $path_parts[3] ) && 'Vendor' === $path_parts[1] && 'Firebase' === $path_parts[2] && 'JWT' === $path_parts[3] ) {
+				// firebase/php-jwt, prefixed by Strauss. It needs PHP 8.0, so only the OpenID Connect path loads it.
+				$file = __DIR__ . '/vendor-prefixed/firebase/php-jwt/src/' . implode( '/', array_slice( $path_parts, 3 ) ) . '.php';
+				if ( file_exists( $file ) ) {
+					require_once $file;
+				}
+			} elseif ( 'TenUpExperience' === $package ) {
 				require_once __DIR__ . '/includes/classes/' . implode( '/', $path_parts ) . '.php';
 			} elseif ( 'ZxcvbnPhp' === $package ) {
 				require_once __DIR__ . '/vendor/bjeavons/zxcvbn-php/src/' . implode( '/', $path_parts ) . '.php';

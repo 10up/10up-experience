@@ -4,3 +4,8 @@ node_modules
 vendor/*
 !vendor/yahnis-elsts
 !vendor/bjeavons
+.phpunit.cache
+# Strauss writes its own autoloader. The plugin autoloader loads the prefixed classes instead,
+# because the generated one refuses to load on PHP < 8.0.
+vendor-prefixed/autoload.php
+vendor-prefixed/composer/

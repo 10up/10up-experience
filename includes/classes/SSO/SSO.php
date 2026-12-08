@@ -9,6 +9,7 @@ namespace TenUpExperience\SSO;
 
 use TenUpExperience\Singleton;
 use WP_Error;
+use WP_User;
 
 /**
  * SSO class
@@ -16,6 +17,13 @@ use WP_Error;
 class SSO {
 
 	use Singleton;
+
+	/**
+	 * SSO services, built on first use.
+	 *
+	 * @var array|null
+	 */
+	protected $services = null;
 
 	/**
 	 * Setup SSO
@@ -48,6 +56,7 @@ class SSO {
 
 		add_filter( 'wp_login_errors', [ $this, 'add_login_errors' ] );
 		add_action( 'login_form_10up-login', [ $this, 'process_client_login' ] );
+		add_action( 'login_form_10up-oidc', [ $this, 'process_oidc_callback' ] );
 		add_action( 'login_form', [ $this, 'update_login_form' ] );
 		add_action( 'login_head', [ $this, 'render_login_form_styles' ] );
 		add_filter( 'authenticate', [ $this, 'prevent_standard_login_for_sso_user' ], 999 );
@@ -114,6 +123,10 @@ class SSO {
 						</fieldset>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Fueled SSO status', 'tenup' ); ?></th>
+					<td><p><?php echo esc_html( $this->protocol_status_text() ); ?></p></td>
+				</tr>
 			</tbody>
 		</table>
 		<?php
@@ -177,6 +190,7 @@ class SSO {
 				<?php esc_html_e( 'No', 'tenup' ); ?>
 			</label>
 			<p class="description"><?php esc_html_e( 'This allows members of Fueled on your project team to log in via SSO. This is extremely important to streamline maintenance of your website.', '10up' ); ?></p>
+			<p class="description"><?php echo esc_html( $this->protocol_status_text() ); ?></p>
 		</fieldset>
 		<?php
 	}
@@ -209,7 +223,7 @@ class SSO {
 	}
 
 	/**
-	 * Process a login request
+	 * Process a login request on `action=10up-login`: the `/auth` callback, or the start of a login.
 	 */
 	public function process_client_login() {
 		global $tenup_login_failed;
@@ -219,158 +233,264 @@ class SSO {
 		if ( ! empty( $_GET['error'] ) ) {
 			$tenup_login_failed = true;
 		} elseif ( ! empty( $email ) ) {
-			$verify = add_query_arg(
-				array(
-					'action'      => '10up-verify',
-					'email'       => rawurlencode( $email ),
-					'sso_version' => TENUP_EXPERIENCE_VERSION,
-					'nonce'       => rawurlencode( filter_input( INPUT_GET, 'nonce' ) ),
-				),
-				TENUPSSO_PROXY_URL
-			);
-
-			$response = wp_remote_get( $verify );
-
-			if ( wp_remote_retrieve_response_code( $response ) !== 200 ) {
-				wp_safe_redirect( wp_login_url() );
-				exit;
-			}
-
-			$user_id = false;
-			$user    = get_user_by( 'email', $email );
-
-			if ( ! $user ) {
-				$short_email = str_replace( '@get10up.com', '@10up.com', $email );
-				$user        = get_user_by( 'email', $short_email );
-			}
-
-			if ( ! $user && preg_match( '#@fueled\.com$#i', $email ) ) {
-				// Check if fueled person had a 10up email
-				$old_10up_email = str_replace( '@fueled.com', '@get10up.com', $email );
-				$tenup_user     = get_user_by( 'email', $old_10up_email );
-
-				if ( ! $tenup_user ) {
-					$old_10up_email = str_replace( '@fueled.com', '@10up.com', $email );
-					$tenup_user     = get_user_by( 'email', $old_10up_email );
-				}
-
-				if ( $tenup_user ) {
-					// Turn off email change notification
-					add_filter( 'send_email_change_email', '__return_false' );
-
-					// Update tenup user to use fueled email
-					wp_update_user(
-						array(
-							'ID'         => $tenup_user->ID,
-							'user_email' => $email,
-						)
-					);
-
-					$user = get_user_by( 'id', $tenup_user->ID );
-				}
-			}
-
-			if ( ! $user ) {
-				$default_role = defined( 'TENUPSSO_DEFAULT_ROLE' )
-					? TENUPSSO_DEFAULT_ROLE
-					: 'subscriber';
-
-				$username = current( explode( '@', $email ) );
-
-				if ( username_exists( $username ) ) {
-					// Turn periods into dashes.
-					$username = str_replace( '.', '-', $username );
-					// Add the domain onto the end, so it's more unique.
-					$username = sprintf(
-						'%s-%s',
-						$username,
-						explode( '.', explode( '@', $email )[1], 2 )[0]
-					);
-				}
-
-				$user_id = wp_insert_user(
-					array(
-						'user_login'   => $username,
-						'user_pass'    => wp_generate_password(),
-						'user_email'   => $email,
-						'display_name' => filter_input( INPUT_GET, 'full_name' ),
-						'first_name'   => filter_input( INPUT_GET, 'first_name' ),
-						'last_name'    => filter_input( INPUT_GET, 'last_name' ),
-						'role'         => $default_role,
-					)
-				);
-
-				if ( ! is_wp_error( $user_id ) ) {
-					add_user_meta( $user_id, '10up-sso', 1 );
-
-					if ( is_multisite() ) {
-						add_user_to_blog( get_current_blog_id(), $user_id, $default_role );
-						if ( defined( 'TENUPSSO_GRANT_SUPER_ADMIN' ) && filter_var( TENUPSSO_GRANT_SUPER_ADMIN, FILTER_VALIDATE_BOOLEAN ) ) {
-							require_once ABSPATH . 'wp-admin/includes/ms.php';
-							grant_super_admin( $user_id );
-						}
-					}
-
-					$user = get_user_by( 'id', $user_id );
-				}
-			} else {
-				$user_id = $user->ID;
-			}
-
-			if ( ! empty( $user_id ) ) {
-				add_filter( 'auth_cookie_expiration', [ $this, 'change_cookie_expiration' ], 1000 );
-				wp_set_auth_cookie( $user_id );
-				remove_filter( 'auth_cookie_expiration', [ $this, 'change_cookie_expiration' ], 1000 );
-
-				$redirect_to           = admin_url();
-				$requested_redirect_to = '';
-
-				// We're only checking if the var exists here, so no need to sanitize.
-				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-				if ( isset( $_REQUEST['redirect_to'] ) ) {
-					$redirect_to           = sanitize_text_field( $_REQUEST['redirect_to'] );
-					$requested_redirect_to = sanitize_text_field( $_REQUEST['redirect_to'] );
-				}
-
-				$redirect_to = apply_filters( 'login_redirect', $redirect_to, $requested_redirect_to, $user );
-				if ( empty( $redirect_to ) ) {
-					// If the user doesn't belong to a blog, send them to user admin. If the user can't edit posts, send them to their profile.
-					if ( is_multisite() && ! get_active_blog_for_user( $user->ID ) && ! is_super_admin( $user->ID ) ) {
-						$redirect_to = user_admin_url();
-					} elseif ( is_multisite() && ! $user->has_cap( 'read' ) ) {
-						$redirect_to = get_dashboard_url( $user->ID );
-					} elseif ( ! $user->has_cap( 'edit_posts' ) ) {
-						$redirect_to = admin_url( 'profile.php' );
-					} else {
-						// Just in case everything else fails, go home...
-						$redirect_to = home_url();
-					}
-				}
-
-				wp_safe_redirect( $redirect_to );
-				exit;
-			}
-
-			$tenup_login_failed = true;
+			$this->process_legacy_callback( $email );
 		} else {
-			$redirect_url = wp_login_url();
-			if ( isset( $_REQUEST['redirect_to'] ) && is_string( sanitize_text_field( $_REQUEST['redirect_to'] ) ) ) {
-				$redirect_url = add_query_arg( 'redirect_to', rawurlencode( sanitize_text_field( $_REQUEST['redirect_to'] ) ), $redirect_url );
-			}
+			$this->start_login();
+		}
+	}
 
-			$proxy_url = add_query_arg(
-				array(
-					'action'      => '10up-login',
-					'redirect'    => rawurlencode( $redirect_url ),
-					'type'        => filter_input( INPUT_GET, 'type' ),
-					'sso_version' => TENUP_EXPERIENCE_VERSION,
-				),
-				TENUPSSO_PROXY_URL
-			);
+	/**
+	 * Start a login. Choose the protocol before the browser leaves the site (BR-008).
+	 */
+	protected function start_login() {
+		$type = filter_input( INPUT_GET, 'type' );
+		$type = is_string( $type ) && '' !== $type ? sanitize_text_field( $type ) : '10up';
 
-			wp_redirect( $proxy_url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+		$redirect_to = '';
+		// We're only checking if the var exists here, so no need to sanitize.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( isset( $_REQUEST['redirect_to'] ) && is_string( $_REQUEST['redirect_to'] ) ) {
+			$redirect_to = sanitize_text_field( wp_unslash( $_REQUEST['redirect_to'] ) );
+		}
+
+		$services = $this->services();
+		$choice   = $services['selector']->choose(
+			Config::redirect_uri(),
+			Config::oidc_disabled(),
+			Config::oidc_supported(),
+			time()
+		);
+
+		if ( ProtocolSelector::OIDC === $choice['protocol'] ) {
+			$start = $services['oidc']->start( $choice['discovery'], $choice['client'], $redirect_to, $type, Config::login_settings() );
+
+			$services['store']->clear_last_error();
+			LoginState::send_cookie( $start['cookie'] );
+
+			wp_redirect( $start['url'] ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
 			exit;
 		}
+
+		$redirect_url = wp_login_url();
+		if ( '' !== $redirect_to ) {
+			$redirect_url = add_query_arg( 'redirect_to', rawurlencode( $redirect_to ), $redirect_url );
+		}
+
+		wp_redirect( $services['legacy']->start_url( $redirect_url, $type ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+		exit;
+	}
+
+	/**
+	 * Complete a login on the `/auth` protocol.
+	 *
+	 * @param string $email Email from the callback URL.
+	 */
+	protected function process_legacy_callback( $email ) {
+		global $tenup_login_failed;
+
+		$nonce    = filter_input( INPUT_GET, 'nonce' );
+		$services = $this->services();
+		$verified = $services['legacy']->verify(
+			$email,
+			is_string( $nonce ) ? $nonce : '',
+			(string) Url::site_for( wp_login_url() ),
+			Config::login_settings()
+		);
+
+		if ( ! $verified ) {
+			wp_safe_redirect( wp_login_url() );
+			exit;
+		}
+
+		$user = $services['users']->find_or_create(
+			$email,
+			[
+				'display_name' => sanitize_text_field( (string) filter_input( INPUT_GET, 'full_name' ) ),
+				'first_name'   => sanitize_text_field( (string) filter_input( INPUT_GET, 'first_name' ) ),
+				'last_name'    => sanitize_text_field( (string) filter_input( INPUT_GET, 'last_name' ) ),
+			]
+		);
+
+		if ( ! $user ) {
+			$tenup_login_failed = true;
+			return;
+		}
+
+		$requested_redirect_to = '';
+
+		// We're only checking if the var exists here, so no need to sanitize.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( isset( $_REQUEST['redirect_to'] ) && is_string( $_REQUEST['redirect_to'] ) ) {
+			$requested_redirect_to = sanitize_text_field( $_REQUEST['redirect_to'] );
+		}
+
+		$this->finish_login( $user, $requested_redirect_to );
+	}
+
+	/**
+	 * Complete a login on OpenID Connect, on `action=10up-oidc`.
+	 *
+	 * Any failure ends this login with "Login failed." and creates no user and no session (AC-007).
+	 */
+	public function process_oidc_callback() {
+		global $tenup_login_failed;
+
+		$cookie = '';
+		if ( isset( $_COOKIE[ LoginState::COOKIE ] ) && is_string( $_COOKIE[ LoginState::COOKIE ] ) ) {
+			$cookie = sanitize_text_field( wp_unslash( $_COOKIE[ LoginState::COOKIE ] ) );
+		}
+
+		LoginState::clear_cookie();
+
+		if ( ! Config::oidc_supported() ) {
+			$tenup_login_failed = true;
+			return;
+		}
+
+		$query = [];
+		foreach ( [ 'state', 'code', 'error' ] as $name ) {
+			// The values are compared or sent to the provider as they are. Sanitizing could change a code.
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( isset( $_GET[ $name ] ) && is_string( $_GET[ $name ] ) ) {
+				$query[ $name ] = wp_unslash( $_GET[ $name ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			}
+		}
+
+		$services = $this->services();
+
+		try {
+			$result = $services['oidc']->callback( $query, $cookie, time() );
+		} catch ( SsoException $e ) {
+			$tenup_login_failed = true;
+			return;
+		}
+
+		$claims = $result['claims'];
+		$user   = $services['users']->find_or_create(
+			$claims['email'],
+			[
+				'display_name' => isset( $claims['name'] ) && is_string( $claims['name'] ) ? sanitize_text_field( $claims['name'] ) : '',
+				'first_name'   => isset( $claims['given_name'] ) && is_string( $claims['given_name'] ) ? sanitize_text_field( $claims['given_name'] ) : '',
+				'last_name'    => isset( $claims['family_name'] ) && is_string( $claims['family_name'] ) ? sanitize_text_field( $claims['family_name'] ) : '',
+			],
+			$claims['sub']
+		);
+
+		if ( ! $user ) {
+			$tenup_login_failed = true;
+			return;
+		}
+
+		$this->finish_login( $user, $result['redirect_to'] );
+	}
+
+	/**
+	 * Set the auth cookie and redirect, as in 1.18.0.
+	 *
+	 * @param WP_User $user                  User.
+	 * @param string  $requested_redirect_to Requested return URL, or an empty string.
+	 */
+	protected function finish_login( $user, $requested_redirect_to ) {
+		add_filter( 'auth_cookie_expiration', [ $this, 'change_cookie_expiration' ], 1000 );
+		wp_set_auth_cookie( $user->ID );
+		remove_filter( 'auth_cookie_expiration', [ $this, 'change_cookie_expiration' ], 1000 );
+
+		$redirect_to = '' !== $requested_redirect_to ? $requested_redirect_to : admin_url();
+
+		$redirect_to = apply_filters( 'login_redirect', $redirect_to, $requested_redirect_to, $user );
+		if ( empty( $redirect_to ) ) {
+			// If the user doesn't belong to a blog, send them to user admin. If the user can't edit posts, send them to their profile.
+			if ( is_multisite() && ! get_active_blog_for_user( $user->ID ) && ! is_super_admin( $user->ID ) ) {
+				$redirect_to = user_admin_url();
+			} elseif ( is_multisite() && ! $user->has_cap( 'read' ) ) {
+				$redirect_to = get_dashboard_url( $user->ID );
+			} elseif ( ! $user->has_cap( 'edit_posts' ) ) {
+				$redirect_to = admin_url( 'profile.php' );
+			} else {
+				// Just in case everything else fails, go home...
+				$redirect_to = home_url();
+			}
+		}
+
+		wp_safe_redirect( $redirect_to );
+		exit;
+	}
+
+	/**
+	 * Build the SSO services once per request.
+	 *
+	 * @return array
+	 */
+	protected function services() {
+		if ( null === $this->services ) {
+			$http      = new Http();
+			$store     = new ClientStore();
+			$discovery = new Discovery( Config::base_url(), $http );
+
+			$this->services = [
+				'store'    => $store,
+				'selector' => new ProtocolSelector( $discovery, new Registration( $http, $store ), $store ),
+				'oidc'     => new OidcLogin( $http, $discovery, $store, new LoginState() ),
+				'legacy'   => new LegacyAuth( $http, Config::proxy_url() ),
+				'users'    => new UserProvisioner(),
+			];
+		}
+
+		return $this->services;
+	}
+
+	/**
+	 * One status line for the settings screen (AC-004). Reads stored data only, with no HTTP call.
+	 *
+	 * @return string
+	 */
+	public function protocol_status_text() {
+		/* translators: %s: reason the site uses the legacy protocol */
+		$legacy = __( 'Sign-in protocol: legacy. Reason: %s', 'tenup' );
+
+		if ( Config::oidc_disabled() ) {
+			return sprintf( $legacy, __( 'OpenID Connect is turned off by TENUPSSO_DISABLE_OIDC.', 'tenup' ) );
+		}
+
+		if ( ! Config::oidc_supported() ) {
+			return sprintf( $legacy, __( 'OpenID Connect needs PHP 8.0 or later with OpenSSL.', 'tenup' ) );
+		}
+
+		$store = new ClientStore();
+		$error = $store->last_error();
+
+		if ( null !== $error ) {
+			$when = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $error['time'] );
+
+			if ( 'discovery_failed' === $error['code'] ) {
+				/* translators: %s: date and time */
+				return sprintf( $legacy, sprintf( __( 'the SSO service could not be reached at %s.', 'tenup' ), $when ) );
+			}
+
+			/* translators: %s: date and time */
+			return sprintf( $legacy, sprintf( __( 'registration failed at %s.', 'tenup' ), $when ) );
+		}
+
+		$client = $store->get();
+
+		if ( null === $client ) {
+			return sprintf( $legacy, __( 'not registered yet. The next Fueled sign-in registers this site.', 'tenup' ) );
+		}
+
+		if ( Config::redirect_uri() !== $client['redirect_uri'] || Config::base_url() !== $client['issuer'] ) {
+			return sprintf( $legacy, __( 'the login URL changed. The next Fueled sign-in registers this site again.', 'tenup' ) );
+		}
+
+		if ( 'approved' === $client['status'] ) {
+			return __( 'Sign-in protocol: OpenID Connect.', 'tenup' );
+		}
+
+		if ( 'pending' === $client['status'] ) {
+			return sprintf( $legacy, __( 'waiting for approval.', 'tenup' ) );
+		}
+
+		/* translators: %s: client status */
+		return sprintf( $legacy, sprintf( __( 'the client status is "%s".', 'tenup' ), $client['status'] ) );
 	}
 
 	/**

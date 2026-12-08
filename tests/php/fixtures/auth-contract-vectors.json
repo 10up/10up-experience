@@ -1,0 +1,186 @@
+{
+  "_source": "sso-proxy-client contract/vectors.json",
+  "site": [
+    {
+      "name": "drops the query string",
+      "callbackUrl": "https://app.example.com/auth/sso/callback?state=abc&next=%2F",
+      "expected": "https://app.example.com/auth/sso/callback"
+    },
+    {
+      "name": "drops the fragment and keeps the port",
+      "callbackUrl": "http://localhost:3000/api/auth/sso/callback#top",
+      "expected": "http://localhost:3000/api/auth/sso/callback"
+    },
+    {
+      "name": "keeps a trailing slash",
+      "callbackUrl": "https://app.example.com/sso/callback/",
+      "expected": "https://app.example.com/sso/callback/"
+    },
+    {
+      "name": "refuses a relative URL",
+      "callbackUrl": "/auth/sso/callback",
+      "expected": null
+    },
+    {
+      "name": "refuses a URL that is not http or https",
+      "callbackUrl": "javascript:alert(1)",
+      "expected": null
+    }
+  ],
+  "verifyRequest": {
+    "email": "jane.doe+sso@fueled.com",
+    "nonce": "0123456789abcdef0123456789abcdef",
+    "callbackUrl": "https://app.example.com/auth/sso/callback?state=abc",
+    "expectedQuery": {
+      "action": "10up-verify",
+      "email": "jane.doe+sso@fueled.com",
+      "nonce": "0123456789abcdef0123456789abcdef",
+      "site": "https://app.example.com/auth/sso/callback"
+    }
+  },
+  "verifyResponse": [
+    {
+      "name": "accepts a verified answer for the same email",
+      "status": 200,
+      "body": "{\"verified\":true,\"email\":\"jane.doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "refuses an empty 200, the answer of the old proxy",
+      "status": 200,
+      "body": "",
+      "expected": {
+        "ok": false,
+        "reason": "body"
+      }
+    },
+    {
+      "name": "refuses an HTML 200, the WordPress login form",
+      "status": 200,
+      "body": "<!DOCTYPE html><html><body><form id=\"loginform\"></form></body></html>",
+      "expected": {
+        "ok": false,
+        "reason": "body"
+      }
+    },
+    {
+      "name": "refuses JSON null",
+      "status": 200,
+      "body": "null",
+      "expected": {
+        "ok": false,
+        "reason": "body"
+      }
+    },
+    {
+      "name": "refuses a JSON list",
+      "status": 200,
+      "body": "[true]",
+      "expected": {
+        "ok": false,
+        "reason": "body"
+      }
+    },
+    {
+      "name": "refuses verified false",
+      "status": 200,
+      "body": "{\"verified\":false,\"email\":\"jane.doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "not_verified"
+      }
+    },
+    {
+      "name": "refuses the string true",
+      "status": 200,
+      "body": "{\"verified\":\"true\",\"email\":\"jane.doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "not_verified"
+      }
+    },
+    {
+      "name": "refuses the number 1",
+      "status": 200,
+      "body": "{\"verified\":1,\"email\":\"jane.doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "not_verified"
+      }
+    },
+    {
+      "name": "refuses a missing verified field",
+      "status": 200,
+      "body": "{\"email\":\"jane.doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "not_verified"
+      }
+    },
+    {
+      "name": "refuses another email",
+      "status": 200,
+      "body": "{\"verified\":true,\"email\":\"someone.else@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "email_mismatch"
+      }
+    },
+    {
+      "name": "refuses the same email in another case",
+      "status": 200,
+      "body": "{\"verified\":true,\"email\":\"Jane.Doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "email_mismatch"
+      }
+    },
+    {
+      "name": "refuses a missing email",
+      "status": 200,
+      "body": "{\"verified\":true}",
+      "expected": {
+        "ok": false,
+        "reason": "email_mismatch"
+      }
+    },
+    {
+      "name": "refuses a 400 even with a verified body",
+      "status": 400,
+      "body": "{\"verified\":true,\"email\":\"jane.doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "status"
+      }
+    },
+    {
+      "name": "refuses a 201",
+      "status": 201,
+      "body": "{\"verified\":true,\"email\":\"jane.doe+sso@fueled.com\"}",
+      "expected": {
+        "ok": false,
+        "reason": "status"
+      }
+    },
+    {
+      "name": "refuses a redirect",
+      "status": 302,
+      "body": "",
+      "expected": {
+        "ok": false,
+        "reason": "status"
+      }
+    },
+    {
+      "name": "refuses the 503 of a broken proxy",
+      "status": 503,
+      "body": "{\"verified\":false}",
+      "expected": {
+        "ok": false,
+        "reason": "status"
+      }
+    }
+  ]
+}

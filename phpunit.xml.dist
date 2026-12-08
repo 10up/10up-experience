@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="tests/php/bootstrap.php"
+	colors="true"
+	failOnWarning="true"
+	failOnRisky="true"
+	cacheDirectory=".phpunit.cache">
+	<testsuites>
+		<testsuite name="sso">
+			<directory suffix="Test.php">tests/php/SSO</directory>
+		</testsuite>
+	</testsuites>
+	<source>
+		<include>
+			<directory>includes/classes/SSO</directory>
+		</include>
+	</source>
+</phpunit>

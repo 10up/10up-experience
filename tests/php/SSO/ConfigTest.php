@@ -11,25 +11,24 @@ use PHPUnit\Framework\TestCase;
 use TenUpExperience\SSO\Config;
 
 /**
- * Base URL rules BR-001 and BR-002.
+ * TENUPSSO_PROXY_URL chooses the service and the protocol (BR-001, AC-011).
  */
 class ConfigTest extends TestCase {
 
-	public function test_default_base_url() {
-		$this->assertSame( 'https://sso.fueled.dev', Config::resolve_base_url( null, null ) );
+	public function test_an_auth_path_points_at_the_new_service() {
+		$this->assertSame( 'https://sso.fueled.dev', Config::service_origin( 'https://sso.fueled.dev/auth' ) );
+		$this->assertSame( 'https://sso-stage.fueled.dev', Config::service_origin( 'https://sso-stage.fueled.dev/auth/' ) );
+		$this->assertSame( 'https://sso.localhost', Config::service_origin( 'https://sso.localhost/auth' ) );
 	}
 
-	public function test_base_url_constant_wins_and_loses_its_trailing_slash() {
-		$this->assertSame( 'https://sso.ddev.site', Config::resolve_base_url( 'https://sso.ddev.site/', 'https://sso-stage.fueled.dev/auth' ) );
+	public function test_any_other_path_uses_only_the_legacy_protocol() {
+		$this->assertNull( Config::service_origin( 'https://ssoproxy.10uplabs.com/wp-login.php' ) );
+		$this->assertNull( Config::service_origin( 'https://sso.fueled.dev/' ) );
+		$this->assertNull( Config::service_origin( 'https://sso.fueled.dev/authorize' ) );
+		$this->assertNull( Config::service_origin( 'ftp://sso.fueled.dev/auth' ) );
 	}
 
-	public function test_staging_proxy_url_moves_the_base_url_to_staging() {
-		$this->assertSame( 'https://sso-stage.fueled.dev', Config::resolve_base_url( null, 'https://sso-stage.fueled.dev/auth' ) );
-		$this->assertSame( 'https://sso.fueled.dev', Config::resolve_base_url( null, 'https://sso.fueled.dev/auth' ) );
-	}
-
-	public function test_old_proxy_host_does_not_move_the_base_url() {
-		$this->assertSame( 'https://sso.fueled.dev', Config::resolve_base_url( null, 'https://ssoproxy.10uplabs.com/wp-login.php' ) );
-		$this->assertSame( 'https://sso.fueled.dev', Config::resolve_base_url( null, 'https://evil.example/sso.fueled.dev' ) );
+	public function test_the_default_points_at_the_new_service() {
+		$this->assertSame( 'https://sso.fueled.dev', Config::service_origin( Config::DEFAULT_PROXY_URL ) );
 	}
 }

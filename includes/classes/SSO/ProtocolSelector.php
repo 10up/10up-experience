@@ -68,7 +68,7 @@ class ProtocolSelector {
 	 * Choose the protocol.
 	 *
 	 * @param string $redirect_uri Current redirect URI.
-	 * @param bool   $disabled     Whether OpenID Connect is turned off by constant.
+	 * @param bool   $disabled     Whether TENUPSSO_PROXY_URL keeps the site on the legacy protocol.
 	 * @param bool   $supported    Whether this PHP can run OpenID Connect.
 	 * @param int    $now          Current time.
 	 * @return array protocol, reason, and for OpenID Connect the discovery document and the client.

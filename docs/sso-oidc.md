@@ -23,14 +23,12 @@ Code: `includes/classes/SSO/`.
 
 | Constant | Default | Meaning |
 |----------|---------|---------|
-| `TENUPSSO_BASE_URL` | `https://sso.fueled.dev` | Issuer and base URL. A trailing slash is removed. |
-| `TENUPSSO_PROXY_URL` | `https://sso.fueled.dev/auth` | `/auth` URL. When `TENUPSSO_BASE_URL` is not defined and this host is `sso.fueled.dev` or `sso-stage.fueled.dev`, its origin is the base URL. |
-| `TENUPSSO_DISABLE_OIDC` | not defined | `true` always uses `/auth`. |
+| `TENUPSSO_PROXY_URL` | `https://sso.fueled.dev/auth` | `/auth` URL. When its path is `/auth`, its origin is the issuer and base URL, and the site tries OpenID Connect. Any other path, such as `https://ssoproxy.10uplabs.com/wp-login.php`, always uses `/auth`. |
 | `TENUPSSO_DISABLE`, `TENUPSSO_DISALLOW_ALL_DIRECT_LOGIN`, `TENUPSSO_DEFAULT_ROLE`, `TENUPSSO_GRANT_SUPER_ADMIN`, option `tenup_allow_sso` | as 1.18.0 | Same meaning on both protocols. |
 
 ## Protocol choice, on each "Sign in with Fueled" click
 
-1. `TENUPSSO_DISABLE_OIDC` is true: `/auth`.
+1. The `TENUPSSO_PROXY_URL` path is not `/auth`: `/auth`.
 2. PHP is older than 8.0 or OpenSSL is missing: `/auth`. The bundled JWT library needs PHP 8.0.
 3. Discovery fails or is not valid: `/auth`. The next login tries again.
 4. No stored client, or the stored client has another redirect URI or issuer, or no secret: register. A failure uses `/auth`, and registration for the same redirect URI waits one hour.
@@ -219,7 +217,6 @@ The provider DDEV project is named `sso`, so it serves `https://sso.ddev.site`.
 2. Point the plugin at the provider in `wp-config.php`:
 
    ```php
-   define( 'TENUPSSO_BASE_URL', 'https://sso.ddev.site' );
    define( 'TENUPSSO_PROXY_URL', 'https://sso.ddev.site/auth' );
    ```
 

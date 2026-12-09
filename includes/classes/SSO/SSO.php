@@ -449,7 +449,7 @@ class SSO {
 		$legacy = __( 'Sign-in protocol: legacy. Reason: %s', 'tenup' );
 
 		if ( Config::oidc_disabled() ) {
-			return sprintf( $legacy, __( 'OpenID Connect is turned off by TENUPSSO_DISABLE_OIDC.', 'tenup' ) );
+			return sprintf( $legacy, __( 'TENUPSSO_PROXY_URL does not point at the new SSO service.', 'tenup' ) );
 		}
 
 		if ( ! Config::oidc_supported() ) {

@@ -141,9 +141,7 @@ There are 2 filters available here:
 - `TENUPSSO_DISALLOW_ALL_DIRECT_LOGIN` - Define this as `true` to disable username/password log ins completely.
 - `TENUPSSO_DEFAULT_ROLE` - Role for new SSO users. Default `subscriber`.
 - `TENUPSSO_GRANT_SUPER_ADMIN` - Define this as `true` to make new SSO users super admins on a network.
-- `TENUPSSO_BASE_URL` - Base URL of the SSO service. Default `https://sso.fueled.dev`.
-- `TENUPSSO_PROXY_URL` - URL of the legacy `/auth` protocol. Default `https://sso.fueled.dev/auth`.
-- `TENUPSSO_DISABLE_OIDC` - Define this as `true` to always use the legacy `/auth` protocol.
+- `TENUPSSO_PROXY_URL` - URL of the SSO service's `/auth` protocol. Default `https://sso.fueled.dev/auth`. When the path is `/auth`, the site uses OpenID Connect at the same origin. Any other path, such as `https://ssoproxy.10uplabs.com/wp-login.php`, keeps the site on the legacy `/auth` protocol.
 
 SSO signs people in with OpenID Connect. On the first "Sign in with Fueled" click, the site registers itself with the SSO service. Until the service approves the site, or when the service cannot be reached, the site uses the legacy `/auth` protocol. The SSO setting in `Settings > General` shows which protocol the site uses. See [docs/sso-oidc.md](docs/sso-oidc.md) for the wire contract.
 - `SUPPORT_MONITOR_ENABLE` - Overrides the settings to enable Support Monitor. Possible values `yes` and `no`.

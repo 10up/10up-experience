@@ -13,48 +13,40 @@ namespace TenUpExperience\SSO;
 class Config {
 
 	/**
-	 * Default SSO service base URL (BR-001).
+	 * Default `/auth` URL of the SSO service.
 	 */
-	const DEFAULT_BASE_URL = 'https://sso.fueled.dev';
-
-	/**
-	 * Hosts whose origin may serve as the base URL when only TENUPSSO_PROXY_URL is set (BR-002).
-	 */
-	const KNOWN_SERVICE_HOSTS = [ 'sso.fueled.dev', 'sso-stage.fueled.dev' ];
+	const DEFAULT_PROXY_URL = 'https://sso.fueled.dev/auth';
 
 	/**
 	 * Base URL of the SSO service, with no trailing slash.
 	 *
+	 * Only used when `service_origin()` finds one, so the default never matters to the legacy path.
+	 *
 	 * @return string
 	 */
 	public static function base_url() {
-		return self::resolve_base_url(
-			defined( 'TENUPSSO_BASE_URL' ) ? TENUPSSO_BASE_URL : null,
-			defined( 'TENUPSSO_PROXY_URL' ) ? TENUPSSO_PROXY_URL : null
-		);
+		$origin = self::service_origin( self::proxy_url() );
+
+		return null !== $origin ? $origin : Url::origin( self::DEFAULT_PROXY_URL );
 	}
 
 	/**
-	 * Resolve the base URL from the two constants (BR-001, BR-002).
+	 * Origin of the new SSO service, read from the `/auth` URL (BR-001, BR-002).
 	 *
-	 * @param string|null $base_url  Value of TENUPSSO_BASE_URL, or null when not defined.
-	 * @param string|null $proxy_url Value of TENUPSSO_PROXY_URL, or null when not defined.
-	 * @return string
+	 * A URL whose path is `/auth` points at the new service, which also serves OpenID Connect.
+	 * Any other path, such as the old proxy's `/wp-login.php`, gives null.
+	 *
+	 * @param string $proxy_url Value of TENUPSSO_PROXY_URL.
+	 * @return string|null
 	 */
-	public static function resolve_base_url( $base_url, $proxy_url ) {
-		if ( is_string( $base_url ) && '' !== $base_url ) {
-			return rtrim( $base_url, '/' );
+	public static function service_origin( $proxy_url ) {
+		$path = is_string( $proxy_url ) ? wp_parse_url( $proxy_url, PHP_URL_PATH ) : null;
+
+		if ( ! is_string( $path ) || '/auth' !== rtrim( $path, '/' ) ) {
+			return null;
 		}
 
-		if ( is_string( $proxy_url ) && in_array( Url::host( $proxy_url ), self::KNOWN_SERVICE_HOSTS, true ) ) {
-			$origin = Url::origin( $proxy_url );
-
-			if ( null !== $origin ) {
-				return $origin;
-			}
-		}
-
-		return self::DEFAULT_BASE_URL;
+		return Url::origin( $proxy_url );
 	}
 
 	/**
@@ -63,16 +55,18 @@ class Config {
 	 * @return string
 	 */
 	public static function proxy_url() {
-		return defined( 'TENUPSSO_PROXY_URL' ) ? (string) TENUPSSO_PROXY_URL : 'https://sso.fueled.dev/auth';
+		return defined( 'TENUPSSO_PROXY_URL' ) ? (string) TENUPSSO_PROXY_URL : self::DEFAULT_PROXY_URL;
 	}
 
 	/**
-	 * Whether a site turned OpenID Connect off (AC-011).
+	 * Whether the site uses only the legacy `/auth` protocol (AC-011).
+	 *
+	 * True when TENUPSSO_PROXY_URL does not point at the new service.
 	 *
 	 * @return bool
 	 */
 	public static function oidc_disabled() {
-		return defined( 'TENUPSSO_DISABLE_OIDC' ) && filter_var( TENUPSSO_DISABLE_OIDC, FILTER_VALIDATE_BOOLEAN );
+		return null === self::service_origin( self::proxy_url() );
 	}
 
 	/**

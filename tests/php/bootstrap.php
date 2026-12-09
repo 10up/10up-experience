@@ -139,7 +139,7 @@ function home_url( $path = '' ) {
 }
 
 function is_multisite() {
-	return false;
+	return defined( 'TENUP_TEST_MULTISITE' ) && TENUP_TEST_MULTISITE;
 }
 
 function is_ssl() {

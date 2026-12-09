@@ -209,6 +209,28 @@ class SSO {
 	}
 
 	/**
+	 * Whether the proxy's answer to a verify request says that this email address signed in.
+	 *
+	 * A 200 is not enough. An error page, a login form and a cached page can all be a 200,
+	 * so the proxy has to say yes in the body and name the email address it checked.
+	 *
+	 * @param array|WP_Error $response Response from wp_remote_get()
+	 * @param string         $email    Email address the login is for
+	 * @return bool
+	 */
+	protected function proxy_verified( $response, $email ) {
+		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return false;
+		}
+
+		$answer = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		return is_array( $answer )
+			&& true === ( $answer['verified'] ?? null )
+			&& ( $answer['email'] ?? null ) === $email;
+	}
+
+	/**
 	 * Process a login request
 	 */
 	public function process_client_login() {
@@ -225,13 +247,16 @@ class SSO {
 					'email'       => rawurlencode( $email ),
 					'sso_version' => TENUP_EXPERIENCE_VERSION,
 					'nonce'       => rawurlencode( filter_input( INPUT_GET, 'nonce' ) ),
+					// The URL this login was started from. The proxy refuses a nonce it sent anywhere else.
+					'site'        => rawurlencode( wp_login_url() ),
 				),
 				TENUPSSO_PROXY_URL
 			);
 
-			$response = wp_remote_get( $verify );
+			// Redirects are not followed. The answer has to come from the proxy URL itself.
+			$response = wp_remote_get( $verify, array( 'redirection' => 0 ) );
 
-			if ( wp_remote_retrieve_response_code( $response ) !== 200 ) {
+			if ( ! $this->proxy_verified( $response, $email ) ) {
 				wp_safe_redirect( wp_login_url() );
 				exit;
 			}

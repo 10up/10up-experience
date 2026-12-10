@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file, per [the Ke
 - SSO: name the site when a login is verified, so the proxy can refuse a login code that was issued for a different site.
 - SSO: only log someone in when the proxy says so in its answer. A 200 with any other body, and a redirect, no longer count. This needs a proxy that answers verify requests with JSON; with an older proxy, SSO logins are refused.
 
+See more in [GHSA-w974-cv55-6v24](https://github.com/10up/10up-experience/security/advisories/GHSA-w974-cv55-6v24) and [GHSA-2h42-5v66-qvw7](https://github.com/10up/10up-experience/security/advisories/GHSA-2h42-5v66-qvw7).
+
 ## [1.18.0] - 2026-06-10
 
 ### Added
@@ -288,6 +290,33 @@ All notable changes to this project will be documented in this file, per [the Ke
 - Initial release
 
 [unreleased]: https://github.com/10up/10up-experience/compare/master...develop
+[1.18.1]: https://github.com/10up/10up-experience/compare/1.18.0...1.18.1
+[1.18.0]: https://github.com/10up/10up-experience/compare/1.17.1...1.18.0
+[1.17.1]: https://github.com/10up/10up-experience/compare/1.17.0...1.17.1
+[1.17.0]: https://github.com/10up/10up-experience/compare/1.16.5...1.17.0
+[1.16.5]: https://github.com/10up/10up-experience/compare/1.16.4...1.16.5
+[1.16.4]: https://github.com/10up/10up-experience/compare/1.16.3...1.16.4
+[1.16.3]: https://github.com/10up/10up-experience/compare/1.16.2...1.16.3
+[1.16.2]: https://github.com/10up/10up-experience/compare/1.16.1...1.16.2
+[1.16.1]: https://github.com/10up/10up-experience/compare/1.16.0...1.16.1
+[1.16.0]: https://github.com/10up/10up-experience/compare/1.15.0...1.16.0
+[1.15.0]: https://github.com/10up/10up-experience/compare/1.14.0...1.15.0
+[1.14.0]: https://github.com/10up/10up-experience/compare/1.13.1...1.14.0
+[1.13.1]: https://github.com/10up/10up-experience/compare/1.13.0...1.13.1
+[1.13.0]: https://github.com/10up/10up-experience/compare/1.12.1...1.13.0
+[1.12.1]: https://github.com/10up/10up-experience/compare/1.12.0...1.12.1
+[1.12.0]: https://github.com/10up/10up-experience/compare/1.11.2...1.12.0
+[1.11.2]: https://github.com/10up/10up-experience/compare/1.11.1...1.11.2
+[1.11.1]: https://github.com/10up/10up-experience/compare/1.11.0...1.11.1
+[1.11.0]: https://github.com/10up/10up-experience/compare/1.10.3...1.11.0
+[1.10.3]: https://github.com/10up/10up-experience/compare/1.10.2...1.10.3
+[1.10.2]: https://github.com/10up/10up-experience/compare/1.10.1...1.10.2
+[1.10.1]: https://github.com/10up/10up-experience/compare/1.10.0...1.10.1
+[1.10.0]: https://github.com/10up/10up-experience/compare/1.9.1...1.10.0
+[1.9.1]: https://github.com/10up/10up-experience/compare/1.9.0...1.9.1
+[1.9.0]: https://github.com/10up/10up-experience/compare/1.8.1...1.9.0
+[1.8.1]: https://github.com/10up/10up-experience/compare/1.8.0...1.8.1
+[1.8.0]: https://github.com/10up/10up-experience/compare/1.7.3...1.8.0
 [1.7.3]: https://github.com/10up/10up-experience/compare/1.7.2...1.7.3
 [1.7.2]: https://github.com/10up/10up-experience/compare/1.7.1...1.7.2
 [1.7.1]: https://github.com/10up/10up-experience/compare/1.7...1.7.1

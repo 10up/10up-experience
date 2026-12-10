@@ -17,7 +17,7 @@
 
 namespace TenUpExperience;
 
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
+use YahnisElsts\PluginUpdateChecker\v6\PucFactory;
 
 define( 'TENUP_EXPERIENCE_VERSION', '1.18.1' );
 define( 'TENUP_EXPERIENCE_DIR', __DIR__ );

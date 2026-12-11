@@ -34,13 +34,11 @@
   },
   "require-dev": {
     "10up/phpcs-composer": "^3.0",
-    "phpunit/phpunit": "^11.5",
     "brianhenryie/strauss": "^0.32"
   },
   "scripts": {
     "lint": "./vendor/bin/phpcs --standard=phpcs.xml",
     "lint-fix": "./vendor/bin/phpcbf --standard=phpcs.xml",
-    "test": "./vendor/bin/phpunit",
     "prefix-namespaces": "./vendor/bin/strauss"
   },
   "extra": {

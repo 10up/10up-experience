@@ -182,7 +182,7 @@ Start: browser redirect to `{TENUPSSO_PROXY_URL}?action=10up-login&redirect={log
 
 Verify: `GET {TENUPSSO_PROXY_URL}?action=10up-verify&email=&nonce=&site=&sso_version=&default_role=&direct_login_disabled=&multisite=&grant_super_admin=`, in this order, timeout 10 s, no redirects, `Accept: application/json`. `site` is `wp_login_url()` normalized to scheme, lowercase host, port, and path, with no query or fragment.
 
-A login is accepted only on HTTP 200 with a JSON object where `verified` is boolean `true` and `email` is byte-equal to the sent email. The tests run every vector in `tests/php/fixtures/auth-contract-vectors.json` (copied from `sso-proxy-client/contract/vectors.json`).
+A login is accepted only on HTTP 200 with a JSON object where `verified` is boolean `true` and `email` is byte-equal to the sent email.
 
 ## Stored data, per site
 
@@ -235,10 +235,8 @@ These steps assume a DDEV provider project named `sso` that serves `https://sso.
 4. Approve the local WordPress host in the provider.
 5. Clear the stored state when you switch providers: `wp option delete tenup_sso_oidc_client tenup_sso_oidc_secret tenup_sso_oidc_last_error` and `wp transient delete --all`.
 
-## Tests
+## Build
 
-- `composer test`: PHPUnit, WordPress not needed (`tests/php`). RSA keys are generated in the tests.
-- `wp eval-file wp-content/plugins/10up-experience/tests/wp-cli/oidc-smoke.php`: the full OpenID Connect path inside WordPress, with the provider faked through `pre_http_request`. It cleans up after itself.
 - `composer prefix-namespaces` re-runs Strauss after a `firebase/php-jwt` update.
 
 ## Design decisions

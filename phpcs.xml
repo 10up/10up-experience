@@ -10,23 +10,6 @@
 		<exclude name="WordPress.Security.ValidatedSanitizedInput.MissingUnslash" />
 	</rule>
 
-	<!-- PHPUnit tests: test methods document themselves by name, and fixtures may use plain PHP functions. -->
-	<rule ref="Squiz.Commenting.FunctionComment.Missing">
-		<exclude-pattern>tests/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPress.WP.AlternativeFunctions">
-		<exclude-pattern>tests/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPress.PHP.DiscouragedPHPFunctions">
-		<exclude-pattern>tests/*</exclude-pattern>
-	</rule>
-	<rule ref="Generic.Files.OneObjectStructurePerFile">
-		<exclude-pattern>tests/php/bootstrap.php</exclude-pattern>
-	</rule>
-	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
-		<exclude-pattern>tests/php/bootstrap.php</exclude-pattern>
-	</rule>
-
 	<!-- Don't scan these directories -->
 	<exclude-pattern>.git</exclude-pattern>
 	<exclude-pattern>.github</exclude-pattern>

@@ -13,7 +13,7 @@ use TenUpExperience\SSO\LegacyAuth;
 use TenUpExperience\Tests\FakeHttp;
 
 /**
- * Verify call and answer (AC-013, AC-014, AC-015).
+ * Verify call and answer.
  */
 class LegacyAuthTest extends TestCase {
 

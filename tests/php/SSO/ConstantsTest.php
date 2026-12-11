@@ -1,6 +1,6 @@
 <?php
 /**
- * The constants and the option keep their 1.18.0 meaning on both protocols (PRD AC-016).
+ * The constants and the option keep their 1.18.0 meaning on both protocols .
  *
  * Each expression in a `reference_*` method is a line of release 1.18.0 of `SSO.php`. The
  * anchor test checks that the quoted lines are in the 1.18.0 tag. The other tests run the

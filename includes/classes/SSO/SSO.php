@@ -240,7 +240,7 @@ class SSO {
 	}
 
 	/**
-	 * Start a login. Choose the protocol before the browser leaves the site (BR-008).
+	 * Start a login. Choose the protocol before the browser leaves the site.
 	 */
 	protected function start_login() {
 		$type = filter_input( INPUT_GET, 'type' );
@@ -330,7 +330,7 @@ class SSO {
 	/**
 	 * Complete a login on OpenID Connect, on `action=10up-oidc`.
 	 *
-	 * Any failure ends this login with "Login failed." and creates no user and no session (AC-007).
+	 * Any failure ends this login with "Login failed." and creates no user and no session.
 	 */
 	public function process_oidc_callback() {
 		global $tenup_login_failed;
@@ -440,7 +440,7 @@ class SSO {
 	}
 
 	/**
-	 * One status line for the settings screen (AC-004). Reads stored data only, with no HTTP call.
+	 * One status line for the settings screen. Reads stored data only, with no HTTP call.
 	 *
 	 * @return string
 	 */

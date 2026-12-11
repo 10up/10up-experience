@@ -15,7 +15,7 @@ use TenUpExperience\Tests\FakeProvider;
 use WP_Stub_State;
 
 /**
- * Discovery document rules (BR-004) and caching.
+ * Discovery document rules and caching.
  */
 class DiscoveryTest extends TestCase {
 

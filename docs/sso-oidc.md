@@ -1,6 +1,6 @@
 # Fueled SSO: OpenID Connect client
 
-This file is the wire contract between 10up Experience and the Fueled SSO service. The provider build must match it. Spec: PRD-08.6.01 (client) and PRD-10.2.01 (provider) in `fueled-sso-proxy/requirements`.
+This file is the wire contract between 10up Experience and the Fueled SSO service. The provider build must match it.
 
 Code: `includes/classes/SSO/`.
 
@@ -148,7 +148,7 @@ Headers: `Authorization: Basic ...` (as above), `Content-Type: application/x-www
 
 Body: `grant_type=authorization_code&code={code}&redirect_uri={redirect_uri}&code_verifier={verifier}`.
 
-Accepted: HTTP 200 with a JSON object holding a string `id_token`. Other fields (`access_token`, `token_type`, `expires_in`) are ignored. A non-200 answer with `"error": "invalid_client"` deletes the stored client (BR-010). Any other answer fails the login.
+Accepted: HTTP 200 with a JSON object holding a string `id_token`. Other fields (`access_token`, `token_type`, `expires_in`) are ignored. A non-200 answer with `"error": "invalid_client"` deletes the stored client. Any other answer fails the login.
 
 ## ID token checks
 
@@ -203,7 +203,7 @@ No code path logs or displays the secret, a code, a token, `state`, `nonce`, or 
 
 ## Local provider
 
-The provider DDEV project is named `sso`, so it serves `https://sso.ddev.site`.
+These steps assume a DDEV provider project named `sso` that serves `https://sso.ddev.site`.
 
 1. Let the WordPress container reach the provider through the DDEV router. In the WordPress project add `.ddev/docker-compose.sso.yaml`, then run `ddev restart`:
 
@@ -232,7 +232,7 @@ The provider DDEV project is named `sso`, so it serves `https://sso.ddev.site`.
    );
    ```
 
-4. Approve the host `scaffold.ddev.site` with a host pattern in the provider's `config/sso.php`, or in the console.
+4. Approve the local WordPress host in the provider.
 5. Clear the stored state when you switch providers: `wp option delete tenup_sso_oidc_client tenup_sso_oidc_secret tenup_sso_oidc_last_error` and `wp transient delete --all`.
 
 ## Tests
@@ -241,18 +241,18 @@ The provider DDEV project is named `sso`, so it serves `https://sso.ddev.site`.
 - `wp eval-file wp-content/plugins/10up-experience/tests/wp-cli/oidc-smoke.php`: the full OpenID Connect path inside WordPress, with the provider faked through `pre_http_request`. It cleans up after itself.
 - `composer prefix-namespaces` re-runs Strauss after a `firebase/php-jwt` update.
 
-## Decisions that differ from the PRD
+## Design decisions
 
 | Decision | Reason |
 |----------|--------|
 | `firebase/php-jwt` 7.2.3, not 6.x | Every 6.x release is under advisory CVE-2025-45769 (weak keys accepted, fixed in 7.0.0), and Composer refuses to install it by default. 7.x has the same PHP 8.0 floor and API. The client also refuses RSA keys under 2048 bits. |
 | OpenID Connect needs PHP 8.0 | The plugin supports PHP 7.2. The JWT library needs 8.0. Older sites keep `/auth`, and the status line says why. |
 | Strauss autoloader not loaded | Its Composer platform check stops the whole site on PHP below 8.0. The plugin autoloader loads `vendor-prefixed/firebase/php-jwt/src` on first use instead. |
-| HTTP 401 on the status read deletes the stored client | The provider answers 401 to a wrong or revoked client. The stored client cannot work again, the same case as `invalid_client` in BR-010. Only 401 does this, so an edge block (403) never causes registration loops. |
-| A failed status read counts as a check | BR-009 limits the reads. A provider outage then costs one read each interval, not one per login. |
+| HTTP 401 on the status read deletes the stored client | The provider answers 401 to a wrong or revoked client. The stored client cannot work again, the same case as `invalid_client`. Only 401 does this, so an edge block (403) never causes registration loops. |
+| A failed status read counts as a check | The client limits the reads. A provider outage then costs one read each interval, not one per login. |
 | Status other than `approved` and `pending` uses `/auth` | The provider may add states such as `blocked`. The status line shows the value. |
 | Discovery also checks the `*_supported` lists and `registration_endpoint` | A provider that cannot do RS256, S256, or registration cannot complete a login. Failing early keeps `/auth`. |
-| `azp`, when present, must equal the client ID even with one audience | Stricter than the PRD. The provider always sets `azp` to the client ID. |
-| The `/auth` start call does not carry the login settings | AC-015 names the verify call and the authorization call only. The start call keeps the 1.18.0 parameters. |
+| `azp`, when present, must equal the client ID even with one audience | The provider always sets `azp` to the client ID. |
+| The `/auth` start call does not carry the login settings | Only the verify call and the authorization call carry them. The start call keeps the 1.18.0 parameters. |
 | A failed `/auth` verify redirects to the login page with no message | Same as 1.18.0 ("works as it does today"). |
 | On a network, the status line on Network Settings shows the main site | The setting lives there in network mode. Each subsite registers its own client on its own first login. |

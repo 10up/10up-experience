@@ -11,13 +11,13 @@ use PHPUnit\Framework\TestCase;
 use TenUpExperience\SSO\Config;
 
 /**
- * TENUPSSO_PROXY_URL chooses the service and the protocol (BR-001, AC-011).
+ * TENUPSSO_PROXY_URL chooses the service and the protocol.
  */
 class ConfigTest extends TestCase {
 
 	public function test_an_auth_path_points_at_the_new_service() {
 		$this->assertSame( 'https://sso.fueled.dev', Config::service_origin( 'https://sso.fueled.dev/auth' ) );
-		$this->assertSame( 'https://sso-stage.fueled.dev', Config::service_origin( 'https://sso-stage.fueled.dev/auth/' ) );
+		$this->assertSame( 'https://sso.example.com', Config::service_origin( 'https://sso.example.com/auth/' ) );
 		$this->assertSame( 'https://sso.localhost', Config::service_origin( 'https://sso.localhost/auth' ) );
 	}
 

@@ -15,7 +15,7 @@ use TenUpExperience\Tests\FakeProvider;
 use TenUpExperience\Vendor\Firebase\JWT\JWT;
 
 /**
- * Each ID token check in PRD-08.6.01 AC-006 and the engineering notes.
+ * Each ID token check.
  */
 class IdTokenValidatorTest extends TestCase {
 

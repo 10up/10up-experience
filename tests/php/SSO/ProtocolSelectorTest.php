@@ -17,7 +17,7 @@ use TenUpExperience\Tests\FakeProvider;
 use WP_Stub_State;
 
 /**
- * Each path choice in the PRD Description, BR-009, BR-010, AC-003, AC-010 to AC-012.
+ * Each path choice of the protocol selector.
  */
 class ProtocolSelectorTest extends TestCase {
 

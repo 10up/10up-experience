@@ -20,7 +20,7 @@ use TenUpExperience\Tests\FakeProvider;
 use WP_Stub_State;
 
 /**
- * Authorization request and callback (AC-005, AC-006, AC-007, AC-015, BR-010).
+ * Authorization request and callback.
  */
 class OidcLoginTest extends TestCase {
 

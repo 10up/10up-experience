@@ -113,7 +113,7 @@ class OidcLogin {
 	public function callback( array $query, $cookie, $now ) {
 		$state = isset( $query['state'] ) && is_string( $query['state'] ) ? $query['state'] : '';
 
-		// Consume the state first, so a second use fails (AC-007).
+		// Consume the state first, so a second use fails.
 		$data = $this->state->consume( $state, $cookie );
 
 		if ( ! empty( $query['error'] ) ) {
@@ -167,7 +167,7 @@ class OidcLogin {
 	 * @param string $redirect_uri Redirect URI.
 	 * @param string $verifier     PKCE verifier.
 	 * @return string ID token.
-	 * @throws InvalidClientException When the provider refuses the client (BR-010).
+	 * @throws InvalidClientException When the provider refuses the client.
 	 * @throws SsoException When the exchange fails for any other reason.
 	 */
 	protected function exchange_code( array $document, $client_id, $secret, $code, $redirect_uri, $verifier ) {
@@ -199,7 +199,7 @@ class OidcLogin {
 
 		if ( 200 !== $response['status'] ) {
 			if ( is_array( $data ) && isset( $data['error'] ) && 'invalid_client' === $data['error'] ) {
-				// The provider no longer accepts this client. The next login registers again (BR-010).
+				// The provider no longer accepts this client. The next login registers again.
 				$this->store->delete();
 				throw new InvalidClientException( 'invalid_client' );
 			}

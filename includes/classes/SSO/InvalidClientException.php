@@ -8,7 +8,7 @@
 namespace TenUpExperience\SSO;
 
 /**
- * The provider refused the stored client credentials. The caller deletes the stored client (BR-010).
+ * The provider refused the stored client credentials. The caller deletes the stored client.
  */
 class InvalidClientException extends SsoException {
 }

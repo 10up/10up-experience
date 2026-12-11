@@ -11,7 +11,7 @@ use TenUpExperience\Vendor\Firebase\JWT\JWK;
 use TenUpExperience\Vendor\Firebase\JWT\JWT;
 
 /**
- * Validates an OpenID Connect ID token (AC-006). Pure: no WordPress calls.
+ * Validates an OpenID Connect ID token. Pure: no WordPress calls.
  *
  * Load this class only when Config::oidc_supported() is true. The bundled JWT library needs PHP 8.0.
  */

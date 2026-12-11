@@ -23,7 +23,7 @@ class Discovery {
 	const TIMEOUT = 5;
 
 	/**
-	 * Endpoint fields that must be on the issuer origin (BR-004).
+	 * Endpoint fields that must be on the issuer origin.
 	 */
 	const ENDPOINT_FIELDS = [
 		'authorization_endpoint',
@@ -116,7 +116,7 @@ class Discovery {
 	}
 
 	/**
-	 * Validate a discovery document (BR-004).
+	 * Validate a discovery document.
 	 *
 	 * @param mixed  $document Decoded discovery document.
 	 * @param string $base_url Expected issuer.

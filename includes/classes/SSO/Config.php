@@ -31,7 +31,7 @@ class Config {
 	}
 
 	/**
-	 * Origin of the new SSO service, read from the `/auth` URL (BR-001, BR-002).
+	 * Origin of the new SSO service, read from the `/auth` URL.
 	 *
 	 * A URL whose path is `/auth` points at the new service, which also serves OpenID Connect.
 	 * Any other path, such as the old proxy's `/wp-login.php`, gives null.
@@ -59,7 +59,7 @@ class Config {
 	}
 
 	/**
-	 * Whether the site uses only the legacy `/auth` protocol (AC-011).
+	 * Whether the site uses only the legacy `/auth` protocol.
 	 *
 	 * True when TENUPSSO_PROXY_URL does not point at the new service.
 	 *
@@ -81,7 +81,7 @@ class Config {
 	}
 
 	/**
-	 * Role for new SSO users (AC-008, BR-006).
+	 * Role for new SSO users.
 	 *
 	 * @return string
 	 */
@@ -108,7 +108,7 @@ class Config {
 	}
 
 	/**
-	 * Version and login settings reported on both protocols (AC-015, decision D-13), in wire order.
+	 * Version and login settings reported on both protocols, in wire order.
 	 *
 	 * @return array
 	 */

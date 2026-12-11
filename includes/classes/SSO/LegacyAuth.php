@@ -62,7 +62,7 @@ class LegacyAuth {
 	}
 
 	/**
-	 * Verify URL with the parameters in contract order (AC-014, AC-015).
+	 * Verify URL with the parameters in contract order.
 	 *
 	 * @param string $email    Email from the callback.
 	 * @param string $nonce    Login code from the callback.

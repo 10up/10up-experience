@@ -8,7 +8,7 @@
 namespace TenUpExperience\SSO;
 
 /**
- * Reads and writes the client options of the current site (AC-002, BR-005).
+ * Reads and writes the client options of the current site.
  */
 class ClientStore {
 
@@ -95,7 +95,7 @@ class ClientStore {
 	}
 
 	/**
-	 * Delete the stored client and its secret (BR-010).
+	 * Delete the stored client and its secret.
 	 */
 	public function delete() {
 		delete_option( self::CLIENT_OPTION );

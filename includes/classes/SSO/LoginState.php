@@ -8,7 +8,7 @@
 namespace TenUpExperience\SSO;
 
 /**
- * Stores `state`, `nonce`, the PKCE verifier, and the return URL for one login (AC-005).
+ * Stores `state`, `nonce`, the PKCE verifier, and the return URL for one login.
  *
  * The data lives in a transient keyed by a hash of `state`. The browser holds the same hash in an
  * HttpOnly cookie, so a `state` from another browser does not match. The callback deletes the

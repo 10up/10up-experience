@@ -47,7 +47,7 @@ class UserProvisioner {
 			return null;
 		}
 
-		// Store the `sub` once. A different stored `sub` is kept, because the email matched (AC-009).
+		// Store the `sub` once. A different stored `sub` is kept, because the email matched.
 		if ( '' !== $sub && '' === (string) get_user_meta( $user->ID, self::SUB_META, true ) ) {
 			update_user_meta( $user->ID, self::SUB_META, $sub );
 		}

@@ -1,6 +1,6 @@
 <?php
 /**
- * WordPress stand-ins for the 1.18.0 comparison tests (PRD AC-016).
+ * WordPress stand-ins for the 1.18.0 comparison tests .
  *
  * Only a test that runs in its own process loads this file, because it defines global
  * functions that the other tests must not see.

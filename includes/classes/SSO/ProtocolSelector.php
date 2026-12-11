@@ -8,7 +8,7 @@
 namespace TenUpExperience\SSO;
 
 /**
- * Picks OpenID Connect or the legacy `/auth` protocol before the browser leaves the site (BR-008).
+ * Picks OpenID Connect or the legacy `/auth` protocol before the browser leaves the site.
  */
 class ProtocolSelector {
 
@@ -16,17 +16,17 @@ class ProtocolSelector {
 	const LEGACY = 'legacy';
 
 	/**
-	 * Wait after a failed registration (BR-009).
+	 * Wait after a failed registration.
 	 */
 	const REGISTRATION_RETRY = HOUR_IN_SECONDS;
 
 	/**
-	 * Status check interval for a pending client (BR-009, AC-012).
+	 * Status check interval for a pending client.
 	 */
 	const PENDING_CHECK_INTERVAL = 15 * MINUTE_IN_SECONDS;
 
 	/**
-	 * Status check interval for an approved client (BR-009).
+	 * Status check interval for an approved client.
 	 */
 	const APPROVED_CHECK_INTERVAL = DAY_IN_SECONDS;
 

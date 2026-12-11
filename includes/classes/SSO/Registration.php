@@ -191,7 +191,7 @@ class Registration {
 		$data = ( 200 === $response['status'] ) ? Http::json_object( $response['body'] ) : null;
 
 		if ( null === $data || ! isset( $data['client_status'] ) || ! is_string( $data['client_status'] ) || '' === $data['client_status'] ) {
-			// Keep the known status. Count the attempt so the check waits for its interval (BR-009).
+			// Keep the known status. Count the attempt so the check waits for its interval.
 			$this->store->update_status( $client['status'], $now );
 			throw new SsoException( 'status_check_failed' );
 		}

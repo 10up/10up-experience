@@ -18,7 +18,7 @@ use TenUpExperience\Tests\FakeProvider;
 use WP_Stub_State;
 
 /**
- * Registration request and answer, status read, and storage (AC-002).
+ * Registration request and answer, status read, and storage.
  */
 class RegistrationTest extends TestCase {
 

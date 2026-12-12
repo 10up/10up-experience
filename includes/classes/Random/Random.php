@@ -23,7 +23,6 @@ class Random {
 	 */
 	public function setup() {
 		add_filter( 'wp_enable_random_content_redirect', [ $this, 'filter_random_content_redirect' ] );
-		add_filter( 'register_post_type_args', [ $this, 'filter_post_type_args' ] );
 	}
 
 	/**
@@ -50,19 +49,5 @@ class Random {
 	 */
 	public function filter_random_content_redirect( $enabled ) {
 		return $this->is_disabled() ? false : $enabled;
-	}
-
-	/**
-	 * Exclude every post type from random content.
-	 *
-	 * @param array $args Post type registration arguments.
-	 * @return array
-	 */
-	public function filter_post_type_args( $args ) {
-		if ( $this->is_disabled() ) {
-			$args['randomable'] = false;
-		}
-
-		return $args;
 	}
 }

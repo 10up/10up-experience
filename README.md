@@ -86,7 +86,7 @@ Removes 10up user author archives so they aren't mistakenly indexed by search en
 
 ### Random Content
 
-Disables the WordPress 7.2+ random content redirect (`/random/`). Core runs an `ORDER BY RAND()` query for each request, which is slow on large sites and can expose content that was not meant to be surfaced. The module returns `false` for the core `wp_enable_random_content_redirect` filter and sets `randomable` to `false` for every post type.
+Disables the WordPress 7.2+ random content redirect (`/random/`). Core runs an `ORDER BY RAND()` query for each request, which is slow on large sites and can expose content that was not meant to be surfaced. The module returns `false` for the core `wp_enable_random_content_redirect` filter.
 
 #### Filters
 

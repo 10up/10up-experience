@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased]
 
+### Added
+
+- Support Monitor report now includes the source of each plugin and theme.
+
 ## [1.18.1] - 2026-12-09
 
 ### Security

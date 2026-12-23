@@ -591,6 +591,9 @@ class Monitor {
 			],
 		];
 
+		$plugin_updates = get_site_transient( 'update_plugins' );
+		$theme_updates  = get_site_transient( 'update_themes' );
+
 		$_plugins = get_mu_plugins();
 
 		foreach ( $_plugins as $file => $plugin ) {
@@ -600,6 +603,7 @@ class Monitor {
 				'status'  => 'must-use',
 				'type'    => 'wp-plugin',
 				'version' => $plugin['Version'],
+				'source'  => $this->get_package_source( $plugin['UpdateURI'] ?? '' ),
 			];
 		}
 
@@ -612,6 +616,7 @@ class Monitor {
 				'status'  => $this->get_status( $file ),
 				'type'    => 'wp-plugin',
 				'version' => $plugin['Version'],
+				'source'  => $this->get_package_source( $plugin['UpdateURI'] ?? '', $plugin_updates, $file ),
 			];
 		}
 
@@ -623,10 +628,38 @@ class Monitor {
 				'status'  => $theme['Status'],
 				'version' => $theme['Version'],
 				'type'    => 'wp-theme',
+				'source'  => $this->get_package_source( $theme->get( 'UpdateURI' ), $theme_updates, $key ),
 			];
 		}
 
 		return $packages;
+	}
+
+	/**
+	 * Get the source of a plugin or theme
+	 *
+	 * @param  string|false $update_uri Update URI header
+	 * @param  object|false $updates    WordPress update data
+	 * @param  string       $key        Plugin file or theme directory in the update data
+	 * @return string|null wordpress-org, premium, custom, or null when unknown
+	 */
+	public function get_package_source( $update_uri, $updates = false, $key = '' ) {
+		$update_uri = strtolower( trim( (string) $update_uri ) );
+
+		if ( 'false' === $update_uri ) {
+			return 'custom';
+		}
+
+		if ( '' !== $update_uri ) {
+			$host = wp_parse_url( sanitize_url( $update_uri ), PHP_URL_HOST );
+
+			return in_array( $host, [ 'w.org', 'wordpress.org' ], true ) ? 'wordpress-org' : 'premium';
+		}
+
+		$update = (array) ( $updates->response[ $key ] ?? $updates->no_update[ $key ] ?? [] );
+		$host   = wp_parse_url( $update['url'] ?? '', PHP_URL_HOST );
+
+		return 'wordpress.org' === $host ? 'wordpress-org' : null;
 	}
 
 	/**

@@ -447,7 +447,7 @@ class Monitor {
 		$custom_data = [
 			[
 				'key'   => 'wp_cache',
-				'value' => ( defined( 'WP_CACHE' ) && WP_CACHE ),
+				'value' => $this->get_is_using_page_cache(),
 				'group' => 'system',
 			],
 			[
@@ -825,6 +825,20 @@ class Monitor {
 		}
 
 		return 'unknown';
+	}
+
+	/**
+	 * Check if the site is using a page cache.
+	 *
+	 * @return bool
+	 */
+	public function get_is_using_page_cache() {
+		if ( defined( 'WP_CACHE' ) && WP_CACHE ) {
+			return true;
+		}
+
+		// VIP caches pages at the edge, before WordPress loads, so WP_CACHE does not need to be set.
+		return 'vip' === $this->get_hosting_provider();
 	}
 
 	/**

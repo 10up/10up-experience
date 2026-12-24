@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- Support Monitor: report the page cache as enabled on WordPress VIP, where `WP_CACHE` may not be defined.
+
 ## [1.18.1] - 2026-12-09
 
 ### Security

@@ -447,7 +447,7 @@ class Monitor {
 		$custom_data = [
 			[
 				'key'   => 'wp_cache',
-				'value' => ( defined( 'WP_CACHE' ) && WP_CACHE ),
+				'value' => $this->get_is_using_page_cache(),
 				'group' => 'system',
 			],
 			[
@@ -825,6 +825,25 @@ class Monitor {
 		}
 
 		return 'unknown';
+	}
+
+	/**
+	 * Check if the site is using a page cache.
+	 *
+	 * WordPress VIP serves full page responses from its edge cache servers. Cached
+	 * requests do not reach PHP, so WP_CACHE does not show if the page cache is on.
+	 *
+	 * @see https://docs.wpvip.com/caching/page-cache/
+	 *
+	 * @return bool
+	 */
+	public function get_is_using_page_cache() {
+		if ( defined( 'WP_CACHE' ) && WP_CACHE ) {
+			return true;
+		}
+
+		// If this is a VIP site, we can assume it is using the VIP page cache.
+		return 'vip' === $this->get_hosting_provider();
 	}
 
 	/**
